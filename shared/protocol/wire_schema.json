@@ -1,5 +1,1166 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "Placeholder until B-02. Rejects every frame so nothing can pass validation by accident.",
-  "not": {}
+  "$comment": "DRAFT protocol_version 1, not frozen (J-02). Floats, duplicate keys and frame size are enforced by the parser, not by this schema.",
+  "x-max-frame-bytes": 1024,
+  "x-host-to-qnx": {
+    "CLIENT_HELLO": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "message_type",
+        "role",
+        "client_name"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "message_type": {
+          "type": "string",
+          "const": "CLIENT_HELLO"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "SIMULATOR",
+            "PLANNER",
+            "OBSERVER"
+          ]
+        },
+        "client_name": {
+          "type": "string",
+          "maxLength": 32,
+          "not": {
+            "pattern": "[^A-Za-z0-9_-]"
+          }
+        }
+      },
+      "x-roles": [
+        "SIMULATOR",
+        "PLANNER",
+        "OBSERVER"
+      ]
+    },
+    "SESSION_START": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "message_type",
+        "request_id"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "message_type": {
+          "type": "string",
+          "const": "SESSION_START"
+        },
+        "request_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        }
+      },
+      "x-roles": [
+        "SIMULATOR"
+      ]
+    },
+    "SENSOR_UPDATE": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "message_type",
+        "session_id",
+        "sensor_sequence_id",
+        "obstacle_distance_mm",
+        "current_speed_mm_s",
+        "current_angular_mrad_s",
+        "sensor_valid"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "message_type": {
+          "type": "string",
+          "const": "SENSOR_UPDATE"
+        },
+        "session_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "sensor_sequence_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "obstacle_distance_mm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20000
+        },
+        "current_speed_mm_s": {
+          "type": "integer",
+          "minimum": -5000,
+          "maximum": 5000
+        },
+        "current_angular_mrad_s": {
+          "type": "integer",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "sensor_valid": {
+          "type": "boolean"
+        },
+        "host_time_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "x-roles": [
+        "SIMULATOR"
+      ]
+    },
+    "AI_PROPOSAL": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "message_type",
+        "session_id",
+        "sequence_id",
+        "requested_speed_mm_s",
+        "requested_angular_mrad_s",
+        "confidence_milli",
+        "requested_lease_ms"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "message_type": {
+          "type": "string",
+          "const": "AI_PROPOSAL"
+        },
+        "session_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "sequence_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "requested_speed_mm_s": {
+          "type": "integer",
+          "minimum": -5000,
+          "maximum": 5000
+        },
+        "requested_angular_mrad_s": {
+          "type": "integer",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "confidence_milli": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "requested_lease_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000
+        },
+        "host_time_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "x-roles": [
+        "PLANNER"
+      ]
+    },
+    "RESET_REQUEST": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "message_type",
+        "session_id",
+        "request_id"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "message_type": {
+          "type": "string",
+          "const": "RESET_REQUEST"
+        },
+        "session_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "request_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        }
+      },
+      "x-roles": [
+        "SIMULATOR",
+        "OBSERVER"
+      ]
+    },
+    "PING": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "message_type",
+        "ping_id",
+        "host_time_ms"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "message_type": {
+          "type": "string",
+          "const": "PING"
+        },
+        "ping_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "host_time_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "x-roles": [
+        "SIMULATOR",
+        "PLANNER",
+        "OBSERVER"
+      ]
+    }
+  },
+  "x-qnx-to-host": {
+    "HELLO_ACK": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "message_type",
+        "server",
+        "server_build",
+        "accepted_role"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "message_type": {
+          "type": "string",
+          "const": "HELLO_ACK"
+        },
+        "server": {
+          "type": "string",
+          "enum": [
+            "qnx",
+            "mock"
+          ]
+        },
+        "server_build": {
+          "type": "string",
+          "maxLength": 32,
+          "not": {
+            "pattern": "[^A-Za-z0-9_-]"
+          }
+        },
+        "accepted_role": {
+          "type": "string",
+          "enum": [
+            "SIMULATOR",
+            "PLANNER",
+            "OBSERVER"
+          ]
+        }
+      }
+    },
+    "SESSION_STARTED": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "message_type",
+        "request_id",
+        "session_id",
+        "safety_state"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "message_type": {
+          "type": "string",
+          "const": "SESSION_STARTED"
+        },
+        "request_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "session_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "safety_state": {
+          "type": "string",
+          "enum": [
+            "BOOT_SELF_TEST",
+            "READY",
+            "ACTIVE",
+            "DEGRADED",
+            "ESTOP_LATCHED",
+            "RECOVERY_CHECK"
+          ]
+        }
+      }
+    },
+    "SAFETY_DECISION": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "message_type",
+        "session_id",
+        "sequence_id",
+        "decision",
+        "reason_code",
+        "reason_num",
+        "safety_state",
+        "requested_speed_mm_s",
+        "requested_angular_mrad_s",
+        "approved_speed_mm_s",
+        "approved_angular_mrad_s",
+        "authorization_id",
+        "lease_ms",
+        "core_latency_ns"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "message_type": {
+          "type": "string",
+          "const": "SAFETY_DECISION"
+        },
+        "session_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "sequence_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "APPROVE",
+            "REJECT"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "PROTO_BAD_FRAME",
+            "PROTO_FRAME_TOO_LARGE",
+            "PROTO_BAD_JSON",
+            "PROTO_UNSUPPORTED_VERSION",
+            "PROTO_UNKNOWN_TYPE",
+            "PROTO_MISSING_FIELD",
+            "PROTO_UNKNOWN_FIELD",
+            "PROTO_BAD_TYPE",
+            "PROTO_OUT_OF_RANGE",
+            "PROTO_ROLE_VIOLATION",
+            "PROTO_RATE_LIMITED",
+            "PROTO_DUPLICATE_KEY",
+            "SESSION_INVALID",
+            "SEQ_DUPLICATE",
+            "SEQ_OUT_OF_ORDER",
+            "VALUE_INVALID",
+            "SENSOR_MISSING",
+            "SENSOR_STALE",
+            "SENSOR_INVALID",
+            "PROPOSAL_STALE",
+            "SERVICE_UNAVAILABLE",
+            "GUARD_UNAVAILABLE",
+            "STATE_NO_MOTION",
+            "ESTOP_LATCHED",
+            "SPEED_LIMIT",
+            "ACCEL_LIMIT",
+            "ANGULAR_LIMIT",
+            "REVERSE_NOT_SUPPORTED",
+            "OBSTACLE_TOO_CLOSE",
+            "INSUFFICIENT_STOPPING_DISTANCE",
+            "GUARD_REJECTED",
+            "AUTH_BAD_SENDER",
+            "AUTH_REUSED",
+            "AUTH_LEASE_OUT_OF_RANGE",
+            "AUTH_SETPOINT_OUT_OF_RANGE",
+            "AUTH_SESSION_MISMATCH",
+            "RESET_FAULT_PRESENT",
+            "RESET_SENSOR_NOT_FRESH",
+            "RESET_ACTUATOR_NOT_ZERO",
+            "RESET_SERVICE_MISSING",
+            "RESET_NOT_ALLOWED_IN_STATE"
+          ]
+        },
+        "reason_num": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999
+        },
+        "safety_state": {
+          "type": "string",
+          "enum": [
+            "BOOT_SELF_TEST",
+            "READY",
+            "ACTIVE",
+            "DEGRADED",
+            "ESTOP_LATCHED",
+            "RECOVERY_CHECK"
+          ]
+        },
+        "requested_speed_mm_s": {
+          "type": "integer",
+          "minimum": -5000,
+          "maximum": 5000
+        },
+        "requested_angular_mrad_s": {
+          "type": "integer",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "approved_speed_mm_s": {
+          "type": "integer",
+          "minimum": -5000,
+          "maximum": 5000
+        },
+        "approved_angular_mrad_s": {
+          "type": "integer",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "authorization_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "lease_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "core_latency_ns": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "ACTUATOR_STATUS": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "message_type",
+        "status_seq",
+        "guard_state",
+        "lease_state",
+        "authorization_id",
+        "applied_speed_mm_s",
+        "applied_angular_mrad_s",
+        "lease_remaining_ms",
+        "expiries_total",
+        "auth_rejects_total"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "message_type": {
+          "type": "string",
+          "const": "ACTUATOR_STATUS"
+        },
+        "status_seq": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "guard_state": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "CORE_LOST"
+          ]
+        },
+        "lease_state": {
+          "type": "string",
+          "enum": [
+            "NONE",
+            "ACTIVE",
+            "EXPIRED",
+            "REVOKED"
+          ]
+        },
+        "authorization_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "applied_speed_mm_s": {
+          "type": "integer",
+          "minimum": -5000,
+          "maximum": 5000
+        },
+        "applied_angular_mrad_s": {
+          "type": "integer",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "lease_remaining_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "expiries_total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "auth_rejects_total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "last_expiry_detect_latency_ns": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "SYSTEM_STATUS": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "message_type",
+        "safety_state",
+        "active_fault",
+        "session_id",
+        "services",
+        "events_dropped"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "message_type": {
+          "type": "string",
+          "const": "SYSTEM_STATUS"
+        },
+        "safety_state": {
+          "type": "string",
+          "enum": [
+            "BOOT_SELF_TEST",
+            "READY",
+            "ACTIVE",
+            "DEGRADED",
+            "ESTOP_LATCHED",
+            "RECOVERY_CHECK"
+          ]
+        },
+        "active_fault": {
+          "type": "string",
+          "enum": [
+            "NONE",
+            "F_CONFIG_INVALID",
+            "F_SENSOR_STALE",
+            "F_SENSOR_INVALID",
+            "F_PLANNER_TIMEOUT",
+            "F_IMMINENT_COLLISION",
+            "F_GUARD_LOST",
+            "F_GUARD_UNEXPECTED_REJECT",
+            "F_INGRESS_LOST",
+            "F_HEALTH_MONITOR_LOST",
+            "F_LOGGER_LOST",
+            "F_CORE_LOST"
+          ]
+        },
+        "session_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "services": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ingress": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "LATE",
+                "LOST"
+              ]
+            },
+            "core": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "LATE",
+                "LOST"
+              ]
+            },
+            "guard": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "LATE",
+                "LOST"
+              ]
+            },
+            "health": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "LATE",
+                "LOST"
+              ]
+            },
+            "logger": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "LATE",
+                "LOST"
+              ]
+            }
+          }
+        },
+        "events_dropped": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      }
+    },
+    "EVENT": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "message_type",
+        "event_id",
+        "event_type",
+        "source",
+        "severity",
+        "reason_code",
+        "reason_num",
+        "state_before",
+        "state_after",
+        "session_id",
+        "sequence_id",
+        "requested_speed_mm_s",
+        "requested_angular_mrad_s",
+        "approved_speed_mm_s",
+        "approved_angular_mrad_s",
+        "applied_speed_mm_s",
+        "applied_angular_mrad_s",
+        "authorization_id",
+        "mono_ns"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "message_type": {
+          "type": "string",
+          "const": "EVENT"
+        },
+        "event_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "event_type": {
+          "type": "string",
+          "enum": [
+            "PROPOSAL_DECISION",
+            "STATE_CHANGE",
+            "FAULT_RAISED",
+            "FAULT_CLEARED",
+            "AUTH_ISSUED",
+            "AUTH_REJECTED_BY_GUARD",
+            "LEASE_EXPIRED",
+            "LEASE_REVOKED",
+            "RESET_RESULT",
+            "SERVICE_HEALTH",
+            "SESSION_STARTED"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "ingress",
+            "core",
+            "guard",
+            "health",
+            "logger"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "INFO",
+            "WARNING",
+            "DEGRADED",
+            "CRITICAL"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "PROTO_BAD_FRAME",
+            "PROTO_FRAME_TOO_LARGE",
+            "PROTO_BAD_JSON",
+            "PROTO_UNSUPPORTED_VERSION",
+            "PROTO_UNKNOWN_TYPE",
+            "PROTO_MISSING_FIELD",
+            "PROTO_UNKNOWN_FIELD",
+            "PROTO_BAD_TYPE",
+            "PROTO_OUT_OF_RANGE",
+            "PROTO_ROLE_VIOLATION",
+            "PROTO_RATE_LIMITED",
+            "PROTO_DUPLICATE_KEY",
+            "SESSION_INVALID",
+            "SEQ_DUPLICATE",
+            "SEQ_OUT_OF_ORDER",
+            "VALUE_INVALID",
+            "SENSOR_MISSING",
+            "SENSOR_STALE",
+            "SENSOR_INVALID",
+            "PROPOSAL_STALE",
+            "SERVICE_UNAVAILABLE",
+            "GUARD_UNAVAILABLE",
+            "STATE_NO_MOTION",
+            "ESTOP_LATCHED",
+            "SPEED_LIMIT",
+            "ACCEL_LIMIT",
+            "ANGULAR_LIMIT",
+            "REVERSE_NOT_SUPPORTED",
+            "OBSTACLE_TOO_CLOSE",
+            "INSUFFICIENT_STOPPING_DISTANCE",
+            "GUARD_REJECTED",
+            "AUTH_BAD_SENDER",
+            "AUTH_REUSED",
+            "AUTH_LEASE_OUT_OF_RANGE",
+            "AUTH_SETPOINT_OUT_OF_RANGE",
+            "AUTH_SESSION_MISMATCH",
+            "RESET_FAULT_PRESENT",
+            "RESET_SENSOR_NOT_FRESH",
+            "RESET_ACTUATOR_NOT_ZERO",
+            "RESET_SERVICE_MISSING",
+            "RESET_NOT_ALLOWED_IN_STATE"
+          ]
+        },
+        "reason_num": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999
+        },
+        "state_before": {
+          "type": "string",
+          "enum": [
+            "BOOT_SELF_TEST",
+            "READY",
+            "ACTIVE",
+            "DEGRADED",
+            "ESTOP_LATCHED",
+            "RECOVERY_CHECK"
+          ]
+        },
+        "state_after": {
+          "type": "string",
+          "enum": [
+            "BOOT_SELF_TEST",
+            "READY",
+            "ACTIVE",
+            "DEGRADED",
+            "ESTOP_LATCHED",
+            "RECOVERY_CHECK"
+          ]
+        },
+        "session_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "sequence_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "requested_speed_mm_s": {
+          "type": "integer",
+          "minimum": -5000,
+          "maximum": 5000
+        },
+        "requested_angular_mrad_s": {
+          "type": "integer",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "approved_speed_mm_s": {
+          "type": "integer",
+          "minimum": -5000,
+          "maximum": 5000
+        },
+        "approved_angular_mrad_s": {
+          "type": "integer",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "applied_speed_mm_s": {
+          "type": "integer",
+          "minimum": -5000,
+          "maximum": 5000
+        },
+        "applied_angular_mrad_s": {
+          "type": "integer",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "authorization_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "mono_ns": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fault_code": {
+          "type": "string",
+          "enum": [
+            "F_CONFIG_INVALID",
+            "F_SENSOR_STALE",
+            "F_SENSOR_INVALID",
+            "F_PLANNER_TIMEOUT",
+            "F_IMMINENT_COLLISION",
+            "F_GUARD_LOST",
+            "F_GUARD_UNEXPECTED_REJECT",
+            "F_INGRESS_LOST",
+            "F_HEALTH_MONITOR_LOST",
+            "F_LOGGER_LOST",
+            "F_CORE_LOST"
+          ]
+        },
+        "latency_ns": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "RESET_RESULT": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "message_type",
+        "request_id",
+        "accepted",
+        "reason_code",
+        "reason_num",
+        "safety_state"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "message_type": {
+          "type": "string",
+          "const": "RESET_RESULT"
+        },
+        "request_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "accepted": {
+          "type": "boolean"
+        },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "PROTO_BAD_FRAME",
+            "PROTO_FRAME_TOO_LARGE",
+            "PROTO_BAD_JSON",
+            "PROTO_UNSUPPORTED_VERSION",
+            "PROTO_UNKNOWN_TYPE",
+            "PROTO_MISSING_FIELD",
+            "PROTO_UNKNOWN_FIELD",
+            "PROTO_BAD_TYPE",
+            "PROTO_OUT_OF_RANGE",
+            "PROTO_ROLE_VIOLATION",
+            "PROTO_RATE_LIMITED",
+            "PROTO_DUPLICATE_KEY",
+            "SESSION_INVALID",
+            "SEQ_DUPLICATE",
+            "SEQ_OUT_OF_ORDER",
+            "VALUE_INVALID",
+            "SENSOR_MISSING",
+            "SENSOR_STALE",
+            "SENSOR_INVALID",
+            "PROPOSAL_STALE",
+            "SERVICE_UNAVAILABLE",
+            "GUARD_UNAVAILABLE",
+            "STATE_NO_MOTION",
+            "ESTOP_LATCHED",
+            "SPEED_LIMIT",
+            "ACCEL_LIMIT",
+            "ANGULAR_LIMIT",
+            "REVERSE_NOT_SUPPORTED",
+            "OBSTACLE_TOO_CLOSE",
+            "INSUFFICIENT_STOPPING_DISTANCE",
+            "GUARD_REJECTED",
+            "AUTH_BAD_SENDER",
+            "AUTH_REUSED",
+            "AUTH_LEASE_OUT_OF_RANGE",
+            "AUTH_SETPOINT_OUT_OF_RANGE",
+            "AUTH_SESSION_MISMATCH",
+            "RESET_FAULT_PRESENT",
+            "RESET_SENSOR_NOT_FRESH",
+            "RESET_ACTUATOR_NOT_ZERO",
+            "RESET_SERVICE_MISSING",
+            "RESET_NOT_ALLOWED_IN_STATE"
+          ]
+        },
+        "reason_num": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999
+        },
+        "safety_state": {
+          "type": "string",
+          "enum": [
+            "BOOT_SELF_TEST",
+            "READY",
+            "ACTIVE",
+            "DEGRADED",
+            "ESTOP_LATCHED",
+            "RECOVERY_CHECK"
+          ]
+        }
+      }
+    },
+    "PONG": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "message_type",
+        "ping_id",
+        "host_time_ms",
+        "qnx_rx_mono_ns"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "message_type": {
+          "type": "string",
+          "const": "PONG"
+        },
+        "ping_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "host_time_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "qnx_rx_mono_ns": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "PROTOCOL_ERROR": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "message_type",
+        "reason_code",
+        "reason_num",
+        "detail"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "message_type": {
+          "type": "string",
+          "const": "PROTOCOL_ERROR"
+        },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "PROTO_BAD_FRAME",
+            "PROTO_FRAME_TOO_LARGE",
+            "PROTO_BAD_JSON",
+            "PROTO_UNSUPPORTED_VERSION",
+            "PROTO_UNKNOWN_TYPE",
+            "PROTO_MISSING_FIELD",
+            "PROTO_UNKNOWN_FIELD",
+            "PROTO_BAD_TYPE",
+            "PROTO_OUT_OF_RANGE",
+            "PROTO_ROLE_VIOLATION",
+            "PROTO_RATE_LIMITED",
+            "PROTO_DUPLICATE_KEY",
+            "SESSION_INVALID",
+            "SEQ_DUPLICATE",
+            "SEQ_OUT_OF_ORDER",
+            "VALUE_INVALID",
+            "SENSOR_MISSING",
+            "SENSOR_STALE",
+            "SENSOR_INVALID",
+            "PROPOSAL_STALE",
+            "SERVICE_UNAVAILABLE",
+            "GUARD_UNAVAILABLE",
+            "STATE_NO_MOTION",
+            "ESTOP_LATCHED",
+            "SPEED_LIMIT",
+            "ACCEL_LIMIT",
+            "ANGULAR_LIMIT",
+            "REVERSE_NOT_SUPPORTED",
+            "OBSTACLE_TOO_CLOSE",
+            "INSUFFICIENT_STOPPING_DISTANCE",
+            "GUARD_REJECTED",
+            "AUTH_BAD_SENDER",
+            "AUTH_REUSED",
+            "AUTH_LEASE_OUT_OF_RANGE",
+            "AUTH_SETPOINT_OUT_OF_RANGE",
+            "AUTH_SESSION_MISMATCH",
+            "RESET_FAULT_PRESENT",
+            "RESET_SENSOR_NOT_FRESH",
+            "RESET_ACTUATOR_NOT_ZERO",
+            "RESET_SERVICE_MISSING",
+            "RESET_NOT_ALLOWED_IN_STATE"
+          ]
+        },
+        "reason_num": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 64,
+          "not": {
+            "pattern": "[^A-Za-z0-9_-]"
+          }
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/x-host-to-qnx/CLIENT_HELLO"
+    },
+    {
+      "$ref": "#/x-host-to-qnx/SESSION_START"
+    },
+    {
+      "$ref": "#/x-host-to-qnx/SENSOR_UPDATE"
+    },
+    {
+      "$ref": "#/x-host-to-qnx/AI_PROPOSAL"
+    },
+    {
+      "$ref": "#/x-host-to-qnx/RESET_REQUEST"
+    },
+    {
+      "$ref": "#/x-host-to-qnx/PING"
+    },
+    {
+      "$ref": "#/x-qnx-to-host/HELLO_ACK"
+    },
+    {
+      "$ref": "#/x-qnx-to-host/SESSION_STARTED"
+    },
+    {
+      "$ref": "#/x-qnx-to-host/SAFETY_DECISION"
+    },
+    {
+      "$ref": "#/x-qnx-to-host/ACTUATOR_STATUS"
+    },
+    {
+      "$ref": "#/x-qnx-to-host/SYSTEM_STATUS"
+    },
+    {
+      "$ref": "#/x-qnx-to-host/EVENT"
+    },
+    {
+      "$ref": "#/x-qnx-to-host/RESET_RESULT"
+    },
+    {
+      "$ref": "#/x-qnx-to-host/PONG"
+    },
+    {
+      "$ref": "#/x-qnx-to-host/PROTOCOL_ERROR"
+    }
+  ]
 }

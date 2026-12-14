@@ -17,3 +17,7 @@ indent_style = tab
 [qnx/common/third_party/**]
 trim_trailing_whitespace = false
 insert_final_newline = false
+
+[shared/fixtures/**]
+insert_final_newline = unset
+trim_trailing_whitespace = false

@@ -1,0 +1,1 @@
+{"protocol_version":1,"message_type":"SENSOR_UPDATE","session_id":1,"sensor_sequence_id":1,"obstacle_distance_mm":1400,"current_speed_mm_s":450,"current_angular_mrad_s":0,"sensor_valid":true,"host_time_ms":5}
