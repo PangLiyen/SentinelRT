@@ -21,7 +21,7 @@ HOST_OUT    := build/host
 GUARD_PURE  := actuator_guard/src/authorization_check.c actuator_guard/src/lease_monitor.c \
 	actuator_guard/src/output_model.c
 
-TESTS := test_hdr test_ring test_config test_guard test_logic test_engine test_wire
+TESTS := test_hdr test_ring test_config test_guard test_logic test_engine test_wire test_services
 test_hdr_SRC    := tests/common/test_hdr.c common/src/protocol_validation.c
 test_ring_SRC   := tests/common/test_ring.c common/src/ring.c
 test_config_SRC := tests/common/test_config.c common/src/config.c
@@ -34,6 +34,9 @@ test_logic_SRC   = tests/safety_core/test_logic.c $(CORE_PURE)
 test_engine_SRC  = tests/safety_core/test_engine.c $(CORE_PURE)
 
 test_wire_SRC    = tests/ingress/test_wire.c ingress/src/wire_parser.c ingress/src/wire_encoder.c ingress/src/framing.c
+
+test_services_SRC = tests/common/test_services.c health_monitor/src/heartbeat_tracker.c \
+	health_monitor/src/fault_classifier.c event_logger/src/event_queue.c common/src/event_json.c
 
 host-test: $(addprefix $(HOST_OUT)/,$(TESTS))
 	@../scripts/check_pure.sh
@@ -56,6 +59,8 @@ shim:
 		$(HOST_CC) $(SHIM_CFLAGS) -I$$s/include -o $(SHIM_OUT)/sentinel_$$s $$s/src/*.c common/src/*.c $(SHIM_LIB) || exit 1; done
 	$(HOST_CC) $(SHIM_CFLAGS) -o $(SHIM_OUT)/ipc_smoke tests/ipc_smoke/ipc_smoke.c common/src/ipc_util.c $(SHIM_LIB)
 	$(HOST_CC) $(SHIM_CFLAGS) -o $(SHIM_OUT)/guard_client tests/actuator_guard/guard_client.c common/src/ipc_util.c $(SHIM_LIB)
+
+	$(HOST_CC) $(SHIM_CFLAGS) -o $(SHIM_OUT)/ipc_bench tests/ipc_smoke/ipc_bench.c common/src/ipc_util.c $(SHIM_LIB)
 
 test-tools: info
 	$(MAKE) -C tests/ipc_smoke QNX_ARCH=$(QNX_ARCH)

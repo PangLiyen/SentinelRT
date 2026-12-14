@@ -8,3 +8,4 @@ all:
 	@mkdir -p $(OUT)
 	$(QCC) $(FLAGS) -o $(OUT)/ipc_smoke ipc_smoke.c $(UTIL)
 	$(QCC) $(FLAGS) -o $(OUT)/guard_client ../actuator_guard/guard_client.c $(UTIL)
+	$(QCC) $(FLAGS) -o $(OUT)/ipc_bench ipc_bench.c $(UTIL)

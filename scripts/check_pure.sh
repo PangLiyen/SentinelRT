@@ -31,6 +31,8 @@ qnx/ingress/src/framing.c
 qnx/ingress/include/ingress.h
 qnx/common/src/event_json.c
 qnx/health_monitor/src/fault_classifier.c
+qnx/health_monitor/src/heartbeat_tracker.c
+qnx/event_logger/src/event_queue.c
 "
 
 status=0
