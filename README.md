@@ -3,8 +3,9 @@
 A safety runtime for AI-assisted autonomous systems, built for QNX SDP 8.0.
 A planner may propose movement; independent QNX processes decide whether it is allowed.
 
-**Status: scaffolding only.** No safety behaviour is implemented. The services exit
-with "not implemented", and nothing has been built with `qcc` or run on QNX.
+**Status:** the host side is built and runs against a clearly labelled **mock** server.
+The QNX services on this branch are stubs: nothing has run on QNX, and no safety behaviour
+or timing shown by the host tools is evidence of the safety runtime.
 This is a research demo, not a certified functional-safety system.
 
 ## Layout
@@ -19,15 +20,18 @@ This is a research demo, not a certified functional-safety system.
 | `docs/` | Engineering docs |
 | `artifacts/` | Evidence from real runs |
 
-## Quick start (host only)
+## Quick start (host, with the mock)
 
 Needs Python 3.11+, Node.js, and a C compiler.
 
     ./scripts/build_host.sh
     make test
-    ./scripts/run_host.sh
+    ./scripts/run_host.sh --mock      # dashboard on http://127.0.0.1:8000, then "Start planner"
+    ./scripts/run_demo.sh --mock      # all scenarios, one run folder each
 
-QNX build and open decisions: [docs/build_and_deployment.md](docs/build_and_deployment.md).
+More: [architecture](docs/architecture.md), [testing](docs/testing_and_benchmarks.md),
+[protocol](shared/protocol/protocol.md), [roles and status](docs/contribution_and_roles.md),
+[QNX build](docs/build_and_deployment.md).
 
 ## Licence
 
