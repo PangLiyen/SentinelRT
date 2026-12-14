@@ -60,15 +60,16 @@ class Connection:
                     self.pending.append(codec.decode(frame, codec.QNX_TO_HOST))
         return self.pending.pop(0)
 
-    async def errors_until_pong(self) -> list[str]:
+    async def errors_until_pong(self) -> tuple[list[str], bool]:
+        """(error codes, PONG arrived). No PONG means the server closed the connection."""
         self.send(codec.message("PING", ping_id=1, host_time_ms=0))
         errors = []
         while msg := await self.receive():
             if msg["message_type"] == "PROTOCOL_ERROR":
                 errors.append(msg["reason_code"])
             elif msg["message_type"] == "PONG":
-                break
-        return errors
+                return errors, True
+        return errors, False
 
     def close(self) -> None:
         self.writer.close()
@@ -82,14 +83,14 @@ async def run_case(host: str, port: int, path: Path) -> tuple[bool, str]:
     conn = await Connection.open(host, port, None if role == "NONE" else role)
     try:
         conn.writer.write(path.read_bytes())
-        errors = await conn.errors_until_pong()
+        errors, ponged = await conn.errors_until_pong()
     except TimeoutError:
         return False, f"{path.name}: timed out"
     finally:
         conn.close()
     # Before CLIENT_HELLO the server may close; the PING can then add nothing.
-    ok = not errors if valid else errors[:1] == [expected]
-    return ok, f"{path.name}: got {errors}"
+    ok = ponged and not errors if valid else errors[:1] == [expected]
+    return ok, f"{path.name}: got {errors}, pong={ponged}"
 
 
 async def check_rate_limit(host: str, port: int) -> tuple[bool, str]:

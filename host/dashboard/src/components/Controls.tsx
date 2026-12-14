@@ -25,7 +25,11 @@ export function Controls({ state }: { state: BackendState }) {
       headers: { "content-type": "application/json" },
       body: body && JSON.stringify(body),
     }).catch(() => null);
-    if (!res?.ok) setError(`${url}: ${res ? (await res.json()).detail : "unreachable"}`);
+    if (res?.ok) return;
+    const detail = res
+      ? await res.json().then((b) => b.detail, () => `HTTP ${res.status}`)
+      : "unreachable";
+    setError(`${url}: ${detail}`);
   };
 
   const s = state.scenario;

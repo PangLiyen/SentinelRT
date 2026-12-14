@@ -66,6 +66,8 @@ def evaluate(expect: dict[str, Any], records: list[dict[str, Any]], end: dict[st
     reasons = {d["reason_code"] for d in of("SAFETY_DECISION")}
     states = {s["safety_state"] for s in of("SYSTEM_STATUS")}
     states |= {e["state_after"] for e in of("EVENT")}
+    faults = {s["active_fault"] for s in of("SYSTEM_STATUS")} - {"NONE"}
+    faults |= {e["fault_code"] for e in of("EVENT") if "fault_code" in e}
     applied = [s["applied_speed_mm_s"] for s in of("ACTUATOR_STATUS")]
     errors = {r["protocol_error"] for r in records if "protocol_error" in r}
     resets = {r["reason_code"] for r in of("RESET_RESULT") if not r["accepted"]}
@@ -78,6 +80,7 @@ def evaluate(expect: dict[str, Any], records: list[dict[str, Any]], end: dict[st
     for key, seen, label in (
         ("reason_any", reasons, "decision reason"),
         ("state_any", states, "safety state"),
+        ("fault_any", faults, "fault"),
         ("protocol_error_any", errors, "protocol error"),
         ("reset_rejected_any", resets, "reset rejected with"),
     ):
@@ -87,6 +90,9 @@ def evaluate(expect: dict[str, Any], records: list[dict[str, Any]], end: dict[st
     if expect.get("applied_zero_at_end"):
         final = end.get("applied_speed_mm_s")
         rows.append(("applied speed 0 at end", final == 0, final))
+    if wanted_lease := expect.get("lease_state_at_end"):
+        lease = end.get("lease_state")
+        rows.append((f"lease {wanted_lease} at end", lease == wanted_lease, lease))
     return rows
 
 
@@ -102,6 +108,7 @@ async def run_scenario(rt: Runtime, scenario_id: str) -> dict[str, Any]:
             rt.scenario_state = {"id": scenario_id, "status": "skipped", "why": "requires QNX"}
             return rt.scenario_state
         await prepare(rt)
+        identity = rt.identity
         log = RunLog(scenario_id, rt.client.server_kind or "", rt.client.server_build)
         rt.log, rt.captured = log, []
         await rt.start_planner(spec["planner_mode"], spec.get("via_proxy", False))
@@ -112,8 +119,10 @@ async def run_scenario(rt: Runtime, scenario_id: str) -> dict[str, Any]:
             await _step(rt, step)
         await asyncio.sleep(max(0.0, spec["duration_s"] - elapsed))
         rows = evaluate(spec["expect"], rt.captured, rt.latest.get("ACTUATOR_STATUS", {}))
+        if rt.identity != identity:
+            raise RuntimeError("the server changed during the run; results discarded")
         passed = all(ok for _, ok, _ in rows)
-        mock = rt.client.server_kind != "qnx"
+        mock = identity is None or identity[0] != "qnx"
         report = [f"# {scenario_id}: {spec['title']}", ""]
         if mock:
             report += ["**MOCK RUN. Exercises the host tooling only; not evidence.**", ""]
@@ -132,7 +141,10 @@ async def run_scenario(rt: Runtime, scenario_id: str) -> dict[str, Any]:
         rt.scenario_state = {"id": scenario_id, "status": "error", "why": str(exc)}
     finally:
         await rt.kill_planner()
-        rt.captured, rt.log = None, previous
+        rt.captured = None
+        rt.log = previous if previous and not previous.closed else None
+        if rt.log is None and rt.identity:
+            rt.log = RunLog("live", rt.identity[0] or "", rt.identity[1])
         if log:
             log.close()
     return rt.scenario_state

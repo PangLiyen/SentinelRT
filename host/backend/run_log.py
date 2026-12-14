@@ -58,6 +58,10 @@ class RunLog:
         if data.get("message_type") == "EVENT":
             self._events.write(json.dumps(data) + "\n")
 
+    @property
+    def closed(self) -> bool:
+        return self._host.closed
+
     def close(self) -> None:
         self._host.close()
         self._events.close()

@@ -41,6 +41,8 @@ class Runtime:
         self.last_rx = 0.0
         self.session_id = 0
         self.last_sequence_id = 0
+        self._last_reading: dict[str, Any] | None = None
+        self._identity: tuple[str | None, str] | None = None  # which server the data is from
         self._request_id = 0
         self._waiting: dict[tuple[str, int], asyncio.Future[dict[str, Any]]] = {}
         self._observers: set[asyncio.StreamWriter] = set()
@@ -167,11 +169,12 @@ class Runtime:
             n += 1
             now = time.monotonic()
             connected = self.client.connected.is_set()
-            if connected and self.log is None:
-                self.log = RunLog("live", self.client.server_kind or "", self.client.server_build)
-            if not connected:
+            if connected:
+                self._note_server((self.client.server_kind, self.client.server_build))
+            else:
                 self.session_id = 0
                 self.latest.clear()
+                self.events.clear()  # event ids restart with the server
             if self.sim.tick(now):
                 self._record("collision", {"x": self.sim.robot.x, "y": self.sim.robot.y})
             reading = self.sim.sensor_reading()
@@ -186,7 +189,29 @@ class Runtime:
                 self.client.send(
                     codec.message("PING", ping_id=n, host_time_ms=int(time.monotonic() * 1000))
                 )
-            self._publish_observation(reading)
+            # While the sensor is frozen the planner keeps seeing the last reading, so that
+            # stale-sensor handling is what gets tested, not the planner timeout.
+            self._last_reading = reading or self._last_reading
+            self._publish_observation(self._last_reading)
+
+    def _note_server(self, identity: tuple[str | None, str]) -> None:
+        """Start a new run folder and drop old samples when the server changes."""
+        if identity == self._identity:
+            return
+        if self._identity is not None:
+            if self.log:
+                self.log.close()
+                self.log = None
+            self.core_latency_ns.clear()
+            self.rtt_ms.clear()
+            self.expiry_latency_ns = None
+        self._identity = identity
+        if self.log is None:
+            self.log = RunLog("live", identity[0] or "", identity[1])
+
+    @property
+    def identity(self) -> tuple[str | None, str] | None:
+        return self._identity
 
     # ---- observation stream (read-only, localhost)
 

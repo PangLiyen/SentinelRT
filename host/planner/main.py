@@ -28,7 +28,7 @@ class FrameMaker:
         self.session_id = 0
         self.sequence = 0
         self.ticks = 0
-        self.confidence = 0
+        self.confidence: int | None = None
 
     def frames(self, mode: str, obs: dict[str, Any]) -> list[bytes]:
         self.ticks += 1
@@ -79,7 +79,7 @@ async def run(server: tuple[str, int], obs_addr: tuple[str, int], mode: str) -> 
     errors = asyncio.create_task(drain(client))
     maker = FrameMaker()
     reader, _ = await asyncio.open_connection(*obs_addr)
-    shown = -1
+    shown = None
     try:
         while line := await reader.readline():
             obs = json.loads(line)

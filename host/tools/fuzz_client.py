@@ -82,6 +82,7 @@ class Fuzzer:
         self.max_pong_ms = 0.0
         self.alive = True
         self.server = "unknown"
+        self.last_frame = b""
 
     def finding(self, text: str) -> None:
         if len(self.findings) < 50:
@@ -91,12 +92,12 @@ class Fuzzer:
         while True:
             start = time.monotonic()
             try:
-                await conn.errors_until_pong()
+                _, ponged = await conn.errors_until_pong()
             except (TimeoutError, ConnectionError, codec.ProtocolError) as exc:
                 self.finding(f"canary lost: {exc!r}")
                 self.alive = False
                 return
-            if conn.reader.at_eof():
+            if not ponged:
                 self.finding("canary connection closed by server")
                 self.alive = False
                 return
@@ -110,15 +111,17 @@ class Fuzzer:
             for _ in range(8):
                 frame = mutate(self.rng)
                 want = expected_code(frame, role)
+                self.last_frame = frame
                 conn.writer.write(frame)
-                errors = await conn.errors_until_pong()
+                errors, ponged = await conn.errors_until_pong()
                 self.sent += 1
                 self.codes.update(errors[:1] or ["accepted"])
                 got = errors[0] if errors else None
+                if not ponged:
+                    self.finding(f"{role} connection closed after: {frame[:200].hex()}")
+                    break
                 if got != want:
                     self.finding(f"{role} expected {want}, got {got}: {frame[:200].hex()}")
-                    break
-                if conn.reader.at_eof():
                     break
         except TimeoutError:
             self.finding(f"no reply within timeout: {frame[:200].hex()}")
@@ -186,6 +189,10 @@ class Fuzzer:
                     await self.slowloris()
                     await self.flood()
                 await asyncio.sleep(0.01)
+        except (OSError, TimeoutError, codec.ProtocolError) as exc:
+            # A dead or misbehaving target is the result we are looking for: report it.
+            self.alive = False
+            self.finding(f"run aborted: {exc!r}; last frame: {self.last_frame[:200].hex()}")
         finally:
             watch.cancel()
             await asyncio.gather(watch, return_exceptions=True)

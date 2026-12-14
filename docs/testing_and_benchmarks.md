@@ -26,7 +26,8 @@ Run the conformance and fuzz tools with the backend stopped: they need the conne
 
 ## Not covered by the host tools
 
-- S5 and FI-05 (kill the safety core) need QNX; `scripts/qnx_fault.sh` is Role A's and not written.
+- S5 and FI-05 (kill the safety core) are left out of the default run: name them one at a time
+  and restart the services after each. They need QNX, and `scripts/qnx_fault.sh` is Role A's and not written.
 - FI-09 (kill the logger) is driven on the target.
 - FI-08 uses a stalling TCP proxy, because `tc netem` is Linux-only.
 - The fuzz client cannot see whether a frame reached the core. Check target events.

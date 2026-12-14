@@ -14,13 +14,18 @@ class PlannerSupervisor:
         self.on_report = on_report
         self.proc: asyncio.subprocess.Process | None = None
         self._reader: asyncio.Task[None] | None = None
+        self._lock = asyncio.Lock()  # overlapping requests must not orphan a process
 
     @property
     def running(self) -> bool:
         return self.proc is not None and self.proc.returncode is None
 
     async def start(self, server: str, obs: str, mode: str) -> None:
-        await self.kill()
+        async with self._lock:
+            await self._kill()
+            await self._spawn(server, obs, mode)
+
+    async def _spawn(self, server: str, obs: str, mode: str) -> None:
         self.proc = await asyncio.create_subprocess_exec(
             sys.executable,
             "-m",
@@ -45,6 +50,10 @@ class PlannerSupervisor:
                 pass
 
     async def kill(self) -> None:
+        async with self._lock:
+            await self._kill()
+
+    async def _kill(self) -> None:
         """SIGKILL, as FI-04 requires: the planner gets no chance to say goodbye."""
         if self.running:
             assert self.proc
