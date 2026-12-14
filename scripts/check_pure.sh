@@ -27,6 +27,9 @@ qnx/common/include/sentinel/ring.h
 qnx/common/include/sentinel/event.h
 qnx/ingress/src/wire_parser.c
 qnx/ingress/src/wire_encoder.c
+qnx/ingress/src/framing.c
+qnx/ingress/include/ingress.h
+qnx/common/src/event_json.c
 qnx/health_monitor/src/fault_classifier.c
 "
 

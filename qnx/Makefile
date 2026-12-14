@@ -21,7 +21,7 @@ HOST_OUT    := build/host
 GUARD_PURE  := actuator_guard/src/authorization_check.c actuator_guard/src/lease_monitor.c \
 	actuator_guard/src/output_model.c
 
-TESTS := test_hdr test_ring test_config test_guard test_logic test_engine
+TESTS := test_hdr test_ring test_config test_guard test_logic test_engine test_wire
 test_hdr_SRC    := tests/common/test_hdr.c common/src/protocol_validation.c
 test_ring_SRC   := tests/common/test_ring.c common/src/ring.c
 test_config_SRC := tests/common/test_config.c common/src/config.c
@@ -33,6 +33,8 @@ CORE_PURE   := safety_core/src/authorization.c safety_core/src/braking_model.c s
 test_logic_SRC   = tests/safety_core/test_logic.c $(CORE_PURE)
 test_engine_SRC  = tests/safety_core/test_engine.c $(CORE_PURE)
 
+test_wire_SRC    = tests/ingress/test_wire.c ingress/src/wire_parser.c ingress/src/wire_encoder.c ingress/src/framing.c
+
 host-test: $(addprefix $(HOST_OUT)/,$(TESTS))
 	@../scripts/check_pure.sh
 	@python3 ../scripts/gen_reason_codes.py --check
@@ -41,7 +43,7 @@ host-test: $(addprefix $(HOST_OUT)/,$(TESTS))
 .SECONDEXPANSION:
 $(HOST_OUT)/test_%: $$(test_$$*_SRC) FORCE
 	@mkdir -p $(HOST_OUT)
-	$(HOST_CC) $(HOST_CFLAGS) $(HOST_INC) -o $@ $(test_$*_SRC)
+	$(HOST_CC) $(HOST_CFLAGS) -D_DEFAULT_SOURCE $(HOST_INC) -o $@ $(test_$*_SRC)
 
 # All services built against the host test shim (tests/shim). NOT a QNX build.
 SHIM_OUT    := build/shim
