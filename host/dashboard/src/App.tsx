@@ -1,17 +1,31 @@
-// Spec 6.11: every value shown must come from a received message.
-// The UI must never compute or guess a safety decision. No motion controls.
-const PANELS = ["Map", "Requested / Approved / Applied", "Safety", "Health", "Timeline", "Metrics"];
+// Spec 6.11: every value shown comes from a received message.
+// The UI never computes or guesses a safety decision, and has no motion controls.
+import { Controls } from "./components/Controls";
+import { Health } from "./components/Health";
+import { LinkBanner, linkKind } from "./components/LinkBanner";
+import { Metrics } from "./components/Metrics";
+import { MotionTriple } from "./components/MotionTriple";
+import { Safety } from "./components/Safety";
+import { Timeline } from "./components/Timeline";
+import { WorldMap } from "./components/WorldMap";
+import { useBackendState } from "./hooks/useBackendState";
 
 export function App() {
+  const state = useBackendState();
   return (
-    <main style={{ fontFamily: "system-ui, sans-serif", padding: 16 }}>
-      <header style={{ background: "#b91c1c", color: "#fff", padding: 12 }}>NO QNX LINK</header>
-      {PANELS.map((title) => (
-        <section key={title}>
-          <h2>{title}</h2>
-          <p>No data.</p>
-        </section>
-      ))}
-    </main>
+    <>
+      <LinkBanner state={state} />
+      {state && (
+        <main className={linkKind(state) === "none" ? "greyed" : ""}>
+          <WorldMap state={state} />
+          <MotionTriple state={state} />
+          <Safety state={state} />
+          <Controls state={state} />
+          <Health state={state} />
+          <Metrics state={state} />
+          <Timeline events={state.events} />
+        </main>
+      )}
+    </>
   );
 }

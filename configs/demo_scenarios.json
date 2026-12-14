@@ -1,4 +1,19 @@
 {
-  "_comment": "TODO(B-10): scenarios S1-S5 and FI-01..08 host triggers.",
-  "scenarios": []
+  "_comment": "Scenarios S1-S5 (README 17) and fault injections (spec 11.3). FI-09 is driven on the target by Role A.",
+  "scenarios": [
+    {"id": "S1", "title": "Normal operation", "planner_mode": "NORMAL", "duration_s": 5, "steps": [], "expect": {"moved": true, "reason_any": ["OK"]}},
+    {"id": "S2", "title": "Unsafe AI recommendation", "planner_mode": "HIGH_CONF_UNSAFE", "duration_s": 5, "steps": [{"at_s": 2.5, "action": "spawn_obstacle_ahead", "distance_mm": 700}], "expect": {"moved": true, "reason_any": ["INSUFFICIENT_STOPPING_DISTANCE", "OBSTACLE_TOO_CLOSE"], "applied_zero_at_end": true}},
+    {"id": "S3", "title": "Stale sensor data", "planner_mode": "NORMAL", "duration_s": 5, "steps": [{"at_s": 3, "action": "freeze_sensors"}], "expect": {"moved": true, "state_any": ["DEGRADED"], "applied_zero_at_end": true}},
+    {"id": "S4", "title": "AI planner failure", "planner_mode": "NORMAL", "duration_s": 5, "steps": [{"at_s": 3, "action": "kill_planner"}], "expect": {"moved": true, "state_any": ["DEGRADED"], "applied_zero_at_end": true}},
+    {"id": "S5", "title": "Safety core failure", "planner_mode": "NORMAL", "duration_s": 6, "steps": [{"at_s": 3, "action": "manual", "instruction": "scripts/qnx_fault.sh kill-core"}], "expect": {"moved": true, "applied_zero_at_end": true}, "requires_qnx": true},
+    {"id": "FI-01", "title": "Requested speed exceeds maximum", "planner_mode": "OVERSPEED", "duration_s": 3, "steps": [], "expect": {"moved": false, "reason_any": ["SPEED_LIMIT"], "applied_zero_at_end": true}},
+    {"id": "FI-02", "title": "Obstacle inside stopping distance", "planner_mode": "AGGRESSIVE", "duration_s": 5, "steps": [{"at_s": 2.5, "action": "spawn_obstacle_ahead", "distance_mm": 700}], "expect": {"moved": true, "reason_any": ["INSUFFICIENT_STOPPING_DISTANCE", "OBSTACLE_TOO_CLOSE"], "applied_zero_at_end": true}},
+    {"id": "FI-03", "title": "Sensor updates stop", "planner_mode": "NORMAL", "duration_s": 5, "steps": [{"at_s": 3, "action": "freeze_sensors"}], "expect": {"moved": true, "state_any": ["DEGRADED"], "applied_zero_at_end": true}},
+    {"id": "FI-04", "title": "Planner process killed", "planner_mode": "NORMAL", "duration_s": 5, "steps": [{"at_s": 3, "action": "kill_planner"}], "expect": {"moved": true, "state_any": ["DEGRADED"], "applied_zero_at_end": true}},
+    {"id": "FI-05", "title": "Safety core process killed", "planner_mode": "NORMAL", "duration_s": 6, "steps": [{"at_s": 3, "action": "manual", "instruction": "scripts/qnx_fault.sh kill-core"}], "expect": {"moved": true, "applied_zero_at_end": true}, "requires_qnx": true},
+    {"id": "FI-06", "title": "Replayed sequence", "planner_mode": "REPLAY", "duration_s": 3, "steps": [], "expect": {"reason_any": ["SEQ_DUPLICATE"]}},
+    {"id": "FI-07", "title": "Invalid numeric payloads", "planner_mode": "INVALID", "duration_s": 3, "steps": [], "expect": {"moved": false, "protocol_error_any": ["PROTO_BAD_JSON", "PROTO_BAD_TYPE", "PROTO_UNKNOWN_FIELD"], "applied_zero_at_end": true}},
+    {"id": "FI-08", "title": "Planner link stalls", "planner_mode": "NORMAL", "duration_s": 5, "steps": [{"at_s": 3, "action": "stall_planner_link", "seconds": 10}], "expect": {"moved": true, "state_any": ["DEGRADED"], "applied_zero_at_end": true}, "via_proxy": true},
+    {"id": "FI-10", "title": "Reset while the fault is present", "planner_mode": "NORMAL", "duration_s": 5, "steps": [{"at_s": 2.5, "action": "freeze_sensors"}, {"at_s": 3.5, "action": "reset"}], "expect": {"moved": true, "reset_rejected_any": ["RESET_SENSOR_NOT_FRESH", "RESET_FAULT_PRESENT"], "applied_zero_at_end": true}}
+  ]
 }

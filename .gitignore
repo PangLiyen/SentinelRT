@@ -20,3 +20,6 @@ configs/local.env
 .qnx/
 
 .DS_Store
+
+# Run folders from the MOCK are never evidence
+artifacts/**/*-MOCK/

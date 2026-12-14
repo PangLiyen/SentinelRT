@@ -1,0 +1,29 @@
+body { margin: 0; font: 14px system-ui, sans-serif; background: #f1f5f9; color: #0f172a; }
+.banner { position: sticky; top: 0; display: flex; justify-content: space-between; gap: 16px;
+  padding: 12px 16px; color: #fff; }
+.banner.qnx { background: #15803d; }
+.banner.mock { background: #b45309; }
+.banner.none { background: #b91c1c; }
+main { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 12px;
+  padding: 12px; align-items: start; }
+.greyed { filter: grayscale(1); opacity: 0.45; }
+.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; }
+.card h2 { margin: 0 0 8px; font-size: 15px; }
+canvas { max-width: 100%; border: 1px solid #e2e8f0; }
+.note { color: #64748b; font-size: 12px; }
+.triple { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.triple th, .triple td { padding: 6px; text-align: right; border-bottom: 1px solid #e2e8f0; }
+.triple td { font-size: 22px; }
+.differs { background: #fef3c7; }
+.badge { padding: 4px 10px; border-radius: 4px; background: #e2e8f0; font-weight: 700; }
+.badge.READY, .badge.ACTIVE, .tile.OK { background: #dcfce7; }
+.badge.DEGRADED, .badge.RECOVERY_CHECK, .tile.LATE { background: #fef3c7; }
+.badge.ESTOP_LATCHED, .tile.LOST { background: #fee2e2; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
+dt { color: #64748b; }
+dd { margin: 0; }
+.tiles, .buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tile { display: flex; flex-direction: column; padding: 8px 12px; border-radius: 4px; background: #e2e8f0; }
+.events { max-height: 260px; overflow: auto; padding-left: 0; list-style: none; font-size: 12px; }
+.events .DEGRADED { color: #b45309; }
+.events .CRITICAL { color: #b91c1c; font-weight: 700; }
