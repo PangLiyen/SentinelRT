@@ -17,10 +17,10 @@ Freeze needs both roles (J-02). Field names, types and ranges are in
 | Step | Check | Code |
 |---|---|---|
 | 1 | Line longer than 1024 bytes (discard up to the next newline) | `PROTO_FRAME_TOO_LARGE` |
-| 2 | Not UTF-8, or contains NUL | `PROTO_BAD_FRAME` |
-| 3 | Not JSON (includes `NaN`, `Infinity`, leading zeros) | `PROTO_BAD_JSON` |
+| 2 | Not UTF-8 | `PROTO_BAD_FRAME` |
+| 3 | Not JSON (includes NUL, `NaN`, `Infinity`, leading zeros) | `PROTO_BAD_JSON` |
 | 4 | Duplicate key | `PROTO_DUPLICATE_KEY` |
-| 5 | Top level is not an object | `PROTO_BAD_TYPE` |
+| 5 | Top level is not an object | `PROTO_BAD_JSON` |
 | 6 | `protocol_version` missing / not an integer / not 1 | `PROTO_MISSING_FIELD` / `PROTO_BAD_TYPE` / `PROTO_UNSUPPORTED_VERSION` |
 | 7 | `message_type` missing / not a string / unknown | `PROTO_MISSING_FIELD` / `PROTO_BAD_TYPE` / `PROTO_UNKNOWN_TYPE` |
 | 8 | Extra field | `PROTO_UNKNOWN_FIELD` |
@@ -49,10 +49,13 @@ Choices made in this draft that the spec leaves open or gets wrong:
 3. Added optional `EVENT.fault_code`; fault codes are not reason codes.
 4. `authorization_id` is capped at 2^53-1 so JavaScript can hold it exactly. The core must
    not derive larger ids from boot time.
-5. Spec 7 sends `ACTIVE` to `READY` when the lease lapses (150 ms), before the planner
-   timeout (300 ms) can raise `DEGRADED`, so IT-08 would fail. The core should stay
-   `ACTIVE` until the planner timeout when proposals have stopped. The mock does this.
+5. Spec 7 would send `ACTIVE` to `READY` when the lease lapses, before the planner timeout can
+   raise `DEGRADED`. Resolved in Role A's core: a silent planner stays `ACTIVE` until the timeout.
 6. `PROPOSAL_STALE` is measured from ingress receipt, so it cannot detect network delay.
    FI-08 shows up as lease expiry.
 7. The spec has no handshake timeout, so two idle sockets plus one client fill all three
    slots. Ingress should close a connection with no `CLIENT_HELLO` within 2 s (the mock does).
+8. Loosened from spec 5.4 to match Role A's ingress, for QNX-to-host strings only:
+   `server_build` may contain `.`, `PROTOCOL_ERROR.detail` may contain spaces, and
+   `SYSTEM_STATUS.safety_state` may be `UNKNOWN` when ingress cannot reach the core.
+9. A refused `SESSION_START` is answered with `PROTOCOL_ERROR` carrying the core's reason.

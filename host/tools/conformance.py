@@ -16,6 +16,8 @@ from host.bridge.sentinel_client import codec
 
 FIXTURES = codec.ROOT / "shared/fixtures"
 TIMEOUT = 3.0
+# Fixtures and mutations of them use small ids, so theirs are never mistaken for ours.
+MARKER_BASE = 0xF0000000
 
 
 class Connection:
@@ -23,6 +25,7 @@ class Connection:
         self.reader, self.writer = reader, writer
         self.splitter = codec.LineSplitter()
         self.pending: list[dict[str, Any]] = []
+        self.marker = MARKER_BASE
 
     @classmethod
     async def open(cls, host: str, port: int, role: str | None) -> "Connection":
@@ -62,12 +65,13 @@ class Connection:
 
     async def errors_until_pong(self) -> tuple[list[str], bool]:
         """(error codes, PONG arrived). No PONG means the server closed the connection."""
-        self.send(codec.message("PING", ping_id=1, host_time_ms=0))
+        self.marker += 1
+        self.send(codec.message("PING", ping_id=self.marker, host_time_ms=0))
         errors = []
         while msg := await self.receive():
             if msg["message_type"] == "PROTOCOL_ERROR":
                 errors.append(msg["reason_code"])
-            elif msg["message_type"] == "PONG":
+            elif msg["message_type"] == "PONG" and msg["ping_id"] == self.marker:
                 return errors, True
         return errors, False
 

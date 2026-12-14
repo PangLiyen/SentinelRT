@@ -4,6 +4,7 @@ import asyncio
 
 from host.backend import run_log, scenario_service, telemetry_service
 from host.backend.planner_supervisor import PlannerSupervisor
+from host.bridge.sentinel_client import codec
 from host.tools import conformance, fuzz_client, run_scenarios
 from host.tools.mock_ingress import MockIngress
 
@@ -86,3 +87,16 @@ async def test_overlapping_planner_starts_leave_one_tracked_process(monkeypatch)
 
 def test_default_run_leaves_out_scenarios_that_kill_the_core() -> None:
     assert {"S5", "FI-05"}.isdisjoint(run_scenarios.default_ids())
+
+
+async def test_a_pong_from_an_earlier_frame_is_not_taken_as_the_marker() -> None:
+    mock = MockIngress()
+    port = await mock.start(port=0)
+    conn = await conformance.Connection.open("127.0.0.1", port, "PLANNER")
+    conn.send(codec.message("PING", ping_id=3, host_time_ms=1))  # as a mutated frame might
+    await conn.errors_until_pong()
+    conn.writer.write(b"not json\n")
+    errors, ponged = await conn.errors_until_pong()
+    conn.close()
+    await mock.close()
+    assert (errors, ponged) == (["PROTO_BAD_JSON"], True)

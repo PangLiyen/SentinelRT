@@ -51,7 +51,7 @@ def _unique_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 def validate(msg: Any, direction: str) -> dict[str, Any]:
     """Apply steps 5-11 of the check order to a parsed object."""
     if not isinstance(msg, dict):
-        raise ProtocolError("PROTO_BAD_TYPE", "not_an_object")
+        raise ProtocolError("PROTO_BAD_JSON", "not_an_object")
     if "protocol_version" not in msg:
         raise ProtocolError("PROTO_MISSING_FIELD", "protocol_version")
     if type(msg["protocol_version"]) is not int:
@@ -88,8 +88,6 @@ def decode(line: bytes, direction: str) -> dict[str, Any]:
         text = line.decode("utf-8")
     except UnicodeDecodeError:
         raise ProtocolError("PROTO_BAD_FRAME", "utf8") from None
-    if "\x00" in text:
-        raise ProtocolError("PROTO_BAD_FRAME", "nul")
     try:
         msg = json.loads(
             text,

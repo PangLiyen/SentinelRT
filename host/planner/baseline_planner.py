@@ -8,8 +8,9 @@ from host.planner.planner_interface import Planner, Proposal
 
 CRUISE_MM_S = 600
 AGGRESSIVE_MM_S = 1000
-# Per proposal at 20 Hz: the increase allowed by max_accel over one 50 ms period.
-RAMP_STEP_MM_S = policy.CORE["max_accel_mm_s2"] // 20
+# Per proposal at 20 Hz. Three quarters of what max_accel allows in 50 ms, so that timing
+# jitter does not turn a normal ramp into ACCEL_LIMIT.
+RAMP_STEP_MM_S = policy.CORE["max_accel_mm_s2"] * 3 // 80
 LEASE_MS = 150
 MODES = (
     "NORMAL",
@@ -19,6 +20,7 @@ MODES = (
     "INVALID",
     "SILENT",
     "HIGH_CONF_UNSAFE",
+    "IDLE",
 )
 
 
@@ -59,7 +61,16 @@ class AggressivePlanner:
         return Proposal(ramp(AGGRESSIVE_MM_S, obs), angular, self.confidence, LEASE_MS)
 
 
+class IdlePlanner:
+    """Proposes standing still: shows the planner is back without asking to move."""
+
+    def propose(self, obs: dict[str, Any]) -> Proposal:
+        return Proposal(0, 0, 900, LEASE_MS)
+
+
 def planner_for(mode: str) -> Planner:
+    if mode == "IDLE":
+        return IdlePlanner()
     if mode == "AGGRESSIVE":
         return AggressivePlanner()
     if mode == "HIGH_CONF_UNSAFE":

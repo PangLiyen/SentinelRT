@@ -31,8 +31,15 @@ async def prepare(rt: Runtime) -> None:
         raise RuntimeError("no session with ingress")
     await asyncio.sleep(0.6)  # outlast planner_timeout so the state has settled
     if rt.safety_state in ("DEGRADED", "ESTOP_LATCHED"):
-        await rt.reset()
+        # After a planner timeout the core refuses a reset until proposals resume.
+        await rt.start_planner("IDLE")
+        for _ in range(10):
+            await asyncio.sleep(0.3)
+            result = await rt.reset()
+            if result and result["accepted"]:
+                break
         await _wait(lambda: rt.safety_state == "READY", 2)
+        await rt.kill_planner()
     if not await rt.new_session():
         raise RuntimeError("SESSION_START was not answered")
     await asyncio.sleep(0.3)

@@ -24,9 +24,9 @@ def decoded(mode: str, obs=OBS, maker: FrameMaker | None = None) -> list[dict]:
 
 
 def test_normal_ramps_to_cruise_and_stops_short_of_obstacles() -> None:
-    assert decoded("NORMAL")[0]["requested_speed_mm_s"] == 600
+    assert decoded("NORMAL")[0]["requested_speed_mm_s"] == 590  # ramping from 560
     assert decoded("NORMAL", OBS | {"distance_mm": 300})[0]["requested_speed_mm_s"] == 0
-    assert BaselinePlanner().propose(OBS | {"applied_speed_mm_s": 0}).speed_mm_s == 40
+    assert BaselinePlanner().propose(OBS | {"applied_speed_mm_s": 0}).speed_mm_s == 30
 
 
 def test_unsafe_modes() -> None:

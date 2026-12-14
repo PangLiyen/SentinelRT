@@ -267,6 +267,11 @@ class MockIngress:
             reason = "RESET_FAULT_PRESENT"
         elif problem:
             reason = "RESET_SENSOR_NOT_FRESH"
+        elif (
+            self.fault == "F_PLANNER_TIMEOUT"
+            and (time.monotonic() - self.proposal_at) * 1000 > C["planner_timeout_ms"]
+        ):
+            reason = "RESET_FAULT_PRESENT"
         elif self.applied != (0, 0):
             reason = "RESET_ACTUATOR_NOT_ZERO"
         else:

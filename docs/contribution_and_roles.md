@@ -24,9 +24,8 @@ and demo docs. Changes under `shared/` need both. Branches: `role-a`, `role-b`.
 ## Joint tasks (none done yet)
 
 **J-02 protocol freeze.** Review "To settle at the protocol freeze" in
-`shared/protocol/protocol.md` against Role A's `ipc_types.h` and `message_types.h`. Also
-decide how a refused `SESSION_START` is reported: the core replies with session 0 and a
-reason, but the wire has no message for it. Then tag `protocol-v1`.
+`shared/protocol/protocol.md` against Role A's `ipc_types.h`, `message_types.h` and ingress.
+Then tag `protocol-v1`.
 
 **J-03 first end-to-end session.** Role A provides the target address and one start command.
 
