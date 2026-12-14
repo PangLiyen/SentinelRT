@@ -20,6 +20,11 @@ qnx/safety_core/src/sequence_guard.c
 qnx/safety_core/src/command_validator.c
 qnx/safety_core/src/braking_model.c
 qnx/safety_core/src/authorization.c
+qnx/safety_core/src/core_engine.c
+qnx/safety_core/src/decision_events.c
+qnx/common/include/sentinel/config.h
+qnx/common/include/sentinel/ring.h
+qnx/common/include/sentinel/event.h
 qnx/ingress/src/wire_parser.c
 qnx/ingress/src/wire_encoder.c
 qnx/health_monitor/src/fault_classifier.c

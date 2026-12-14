@@ -21,11 +21,17 @@ HOST_OUT    := build/host
 GUARD_PURE  := actuator_guard/src/authorization_check.c actuator_guard/src/lease_monitor.c \
 	actuator_guard/src/output_model.c
 
-TESTS := test_hdr test_ring test_config test_guard
+TESTS := test_hdr test_ring test_config test_guard test_logic test_engine
 test_hdr_SRC    := tests/common/test_hdr.c common/src/protocol_validation.c
 test_ring_SRC   := tests/common/test_ring.c common/src/ring.c
 test_config_SRC := tests/common/test_config.c common/src/config.c
 test_guard_SRC   = tests/actuator_guard/test_guard.c $(GUARD_PURE)
+
+CORE_PURE   := safety_core/src/authorization.c safety_core/src/braking_model.c safety_core/src/sequence_guard.c \
+	safety_core/src/state_machine.c safety_core/src/command_validator.c safety_core/src/core_engine.c \
+	safety_core/src/decision_events.c
+test_logic_SRC   = tests/safety_core/test_logic.c $(CORE_PURE)
+test_engine_SRC  = tests/safety_core/test_engine.c $(CORE_PURE)
 
 host-test: $(addprefix $(HOST_OUT)/,$(TESTS))
 	@../scripts/check_pure.sh
