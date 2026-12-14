@@ -1,0 +1,22 @@
+# QNX / C build output
+qnx/build/
+*.o
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Dashboard
+node_modules/
+dist/
+
+# Local config, secrets, licences
+configs/local.env
+*.pem
+*.key
+.qnx/
+
+.DS_Store

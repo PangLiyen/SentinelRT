@@ -1,0 +1,5 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Placeholder until B-02. Rejects every frame so nothing can pass validation by accident.",
+  "not": {}
+}

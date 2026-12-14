@@ -1,0 +1,27 @@
+{
+  "_comment": "SIMULATION/DEMO-ONLY VALUES. Not calibrated physical safety limits.",
+  "config_version": 1,
+  "core": {
+    "max_speed_mm_s": 1200,
+    "max_accel_mm_s2": 800,
+    "max_decel_mm_s2": 1500,
+    "max_angular_mrad_s": 1500,
+    "max_sensor_age_ms": 150,
+    "max_proposal_age_ms": 100,
+    "max_authorization_lease_ms": 200,
+    "planner_timeout_ms": 300,
+    "reaction_budget_ms": 400,
+    "stopping_margin_mm": 150,
+    "hard_min_clearance_mm": 250
+  },
+  "guard": {
+    "max_speed_mm_s": 1500,
+    "max_angular_mrad_s": 2000,
+    "max_lease_ms": 250,
+    "control_tick_ms": 10,
+    "fast_stop_on_core_disconnect": false
+  },
+  "health": { "heartbeat_period_ms": 100, "heartbeat_timeout_ms": 300 },
+  "ingress": { "listen_addr": "0.0.0.0", "listen_port": 7700,
+               "network_max_frame_bytes": 1024, "max_connections": 3 }
+}
