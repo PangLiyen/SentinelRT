@@ -62,6 +62,13 @@ shim:
 
 	$(HOST_CC) $(SHIM_CFLAGS) -o $(SHIM_OUT)/ipc_bench tests/ipc_smoke/ipc_bench.c common/src/ipc_util.c $(SHIM_LIB)
 
+FUZZ_N ?= 2000000
+fuzz:
+	@mkdir -p $(HOST_OUT)
+	$(HOST_CC) $(HOST_CFLAGS) -DFUZZ_STANDALONE $(HOST_INC) -o $(HOST_OUT)/fuzz_wire \
+		tests/ingress/fuzz_wire.c ingress/src/wire_parser.c ingress/src/framing.c
+	$(HOST_OUT)/fuzz_wire $(FUZZ_N)
+
 test-tools: info
 	$(MAKE) -C tests/ipc_smoke QNX_ARCH=$(QNX_ARCH)
 
@@ -69,4 +76,4 @@ clean:
 	rm -rf build
 
 FORCE:
-.PHONY: all info host-test shim test-tools clean FORCE $(SERVICES)
+.PHONY: all info fuzz host-test shim test-tools clean FORCE $(SERVICES)

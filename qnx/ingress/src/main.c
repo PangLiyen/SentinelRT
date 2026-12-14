@@ -43,7 +43,7 @@ static void on_proposal(const wire_msg_t *w, uint64_t rx_ns)
         memset(&d, 0, sizeof d);
         d.sequence_id = m.sequence_id;
         d.reason_num = RC_SERVICE_UNAVAILABLE;
-        d.safety_state = SS_ESTOP_LATCHED; /* no core: nothing may move */
+        d.safety_state = SS_COUNT;           /* encodes as UNKNOWN: ingress cannot know it */
     }
     tcp_broadcast(out, enc_decision(out, sizeof out, &m, &d));
 }

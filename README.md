@@ -3,8 +3,9 @@
 A safety runtime for AI-assisted autonomous systems, built for QNX SDP 8.0.
 A planner may propose movement; independent QNX processes decide whether it is allowed.
 
-**Status: scaffolding only.** No safety behaviour is implemented. The services exit
-with "not implemented", and nothing has been built with `qcc` or run on QNX.
+**Status:** the QNX services are implemented and pass host tests (pure logic with ASan/UBSan, and
+integration tests on an emulated-IPC test shim). **Nothing has been built with `qcc` or run on QNX
+yet**, so there is no target evidence or timing data. The host stack is still a scaffold.
 This is a research demo, not a certified functional-safety system.
 
 ## Layout

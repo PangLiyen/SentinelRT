@@ -20,3 +20,6 @@ configs/local.env
 .qnx/
 
 .DS_Store
+
+# Local host-shim runs (not target evidence)
+artifacts/test-reports/*-host-shim/
